@@ -11,3 +11,14 @@ func Reverse(s string) string {
 	}
 	return string(nrn)
 }
+
+func reverseString(s string) string {
+	rn := []rune(s)
+	for i := 0; i < len(s)/2; i++ {
+		sp := rn[i]
+		rn[i] = rn[len(rn)-(i+1)]
+		rn[len(rn)-(i+1)] = sp
+	}
+
+	return string(rn)
+}
