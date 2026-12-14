@@ -2,25 +2,23 @@ package main
 
 import (
 	"fmt"
-	"strconv"
+	"sync"
+	"time"
 )
 
-func main() {
-	fmt.Println(fizzBuzz(15))
+func fetchItem(id int, wg *sync.WaitGroup) {
+	defer wg.Done()
+	time.Sleep(time.Millisecond * 100)
+	fmt.Printf("Finished item %d\n", id)
 }
+func main() {
+	var wg sync.WaitGroup
 
-func fizzBuzz(n int) []string {
-	itr := []string{}
-	for i := 1; i <= n; i++ {
-		if i%5 == 0 && i%3 == 0 {
-			itr = append(itr, "FizzBuzz")
-		} else if i%5 == 0 {
-			itr = append(itr, "Buzz")
-		} else if i%3 == 0 {
-			itr = append(itr, "Fizz")
-		} else {
-			itr = append(itr, strconv.Itoa(i))
-		}
+	for i := 1; i < 5; i++ {
+		wg.Add(1)
+		go fetchItem(i, &wg)
 	}
-	return itr
+
+	wg.Wait()
+	fmt.Println("All items completed!")
 }
