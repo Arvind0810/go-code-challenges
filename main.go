@@ -14,7 +14,7 @@ func sendHandSake(ch chan<- string) {
 
 	fmt.Println("[Sender] Receiver accepted payload.")
 }
-func mainFunc() {
+func main() {
 	ch := make(chan string)
 
 	go sendHandSake(ch)
