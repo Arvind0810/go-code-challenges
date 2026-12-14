@@ -2,25 +2,33 @@ package main
 
 import (
 	"fmt"
+	"sync"
 	"time"
 )
 
-func sendHandSake(ch chan<- string) {
-	fmt.Println("[sender] preparing payload...")
-	time.Sleep(time.Millisecond * 200)
-
-	fmt.Println("[Sender] waiting for receiver to accept...")
-	ch <- "Payload ready" //block until main received
-
-	fmt.Println("[Sender] Receiver accepted payload.")
+func worker(id int, jobs <-chan string, wg *sync.WaitGroup) {
+	defer wg.Done()
+	for job := range jobs {
+		fmt.Printf("[Worker %d] started: %s\n", id, job)
+		time.Sleep(150 * time.Millisecond)
+		fmt.Printf("[Worker %d] completed: %s\n", id, job)
+	}
 }
 func main() {
-	ch := make(chan string)
+	jobs := make(chan string) // unbuffered: blocked until a worker receives
+	var wg sync.WaitGroup
 
-	go sendHandSake(ch)
+	wg.Add(1)
+	go worker(1, jobs, &wg)
 
-	time.Sleep(time.Millisecond * 500)
-	fmt.Println("[Main] Receiving payload")
-	msg := <-ch
-	fmt.Println("[Main] got:", msg)
+	tasks := []string{"invoice-101", "invoice-102", "invoice-103"}
+	for _, task := range tasks {
+		fmt.Printf("[Main] Handing off %s...\n", task)
+		jobs <- task // wait until a worker pull a task
+		fmt.Printf("[Main] %s accepted\n", task)
+	}
+
+	close(jobs)
+	wg.Wait()
+	fmt.Println("All task processed")
 }
